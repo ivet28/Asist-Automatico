@@ -222,11 +222,11 @@ def reloj():
         return
     m = minutos_transcurridos()
     if m <= c["tolerancia"]:
-        fase, resta = "Asistencia a tiempo", c["tolerancia"] - m
+        fase, resta = "A tiempo", c["tolerancia"] - m
     elif m <= c["limite"]:
-        fase, resta = "Registro con retardo", c["limite"] - m
+        fase, resta = "Retardo", c["limite"] - m
     else:
-        fase, resta = "Registro cerrado", 0
+        fase, resta = "Cerrado", 0
     mm, ss = divmod(int(resta * 60), 60)
     col1, col2, col3 = st.columns(3)
     col1.metric("Fase", fase, border=True)
@@ -237,10 +237,12 @@ def reloj():
 
 
 with tab_lista:
-    reloj()
+    # El reloj va en su propio contenedor (se llena al final) para que su actualización
+    # cada segundo no afecte a la cámara.
+    zona_reloj = st.container()
     izquierda, derecha = st.columns([1, 1])
     with izquierda:
-        modo = st.segmented_control("Origen de la foto", ["Cámara", "Subir imagen"], default="Cámara")
+        modo = st.radio("Origen de la foto", ["Cámara", "Subir imagen"], horizontal=True)
         if modo == "Subir imagen":
             archivo = st.file_uploader("Sube una foto del rostro", type=["jpg", "jpeg", "png"])
         else:
@@ -308,6 +310,9 @@ with tab_lista:
                              "Predicción": nombre, "Confianza (%)": round(confianza * 100, 1)})
                         st.session_state.fotos_evaluadas.add(foto_id)
                         st.rerun()
+
+    with zona_reloj:
+        reloj()
 
 # ============================================================== 2. Lista de la clase
 with tab_clase:
