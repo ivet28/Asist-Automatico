@@ -16,6 +16,8 @@ from PIL import Image, ImageOps
 st.set_page_config(page_title="Asistencia por reconocimiento facial", page_icon="📷", layout="centered")
 ZONA = ZoneInfo("America/Mexico_City")
 CLASE_DESCONOCIDO = "Desconocido"
+# Carpeta donde está app.py (los archivos del modelo se buscan aquí, no en la raíz del repositorio)
+CARPETA = os.path.dirname(os.path.abspath(__file__))
 
 
 # ------------------------------------------------------------------ Modelo
@@ -31,7 +33,8 @@ def cargar_modelo():
             super().__init__(*args, **kwargs)
 
     # El archivo puede llamarse keras_model.h5 o keras_Model.h5
-    ruta = next((r for r in ("keras_model.h5", "keras_Model.h5") if os.path.exists(r)), None)
+    ruta = next((os.path.join(CARPETA, r) for r in ("keras_model.h5", "keras_Model.h5")
+                 if os.path.exists(os.path.join(CARPETA, r))), None)
     if ruta is None:
         st.error("No encontré el archivo keras_model.h5 en la carpeta de la app.")
         st.stop()
@@ -43,7 +46,7 @@ def cargar_modelo():
 @st.cache_data
 def cargar_clases():
     """Lee labels.txt. Cada línea viene como '0 Nombre'."""
-    with open("labels.txt", "r", encoding="utf-8") as f:
+    with open(os.path.join(CARPETA, "labels.txt"), "r", encoding="utf-8") as f:
         return [linea.strip().split(" ", 1)[-1] for linea in f if linea.strip()]
 
 
