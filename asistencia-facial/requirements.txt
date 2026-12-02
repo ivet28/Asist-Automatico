@@ -3,4 +3,5 @@ tensorflow==2.15.1
 numpy<2
 pandas<3
 pillow
+altair
 tzdata
